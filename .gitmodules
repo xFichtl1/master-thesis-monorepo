@@ -1,0 +1,27 @@
+[submodule "projects-to-test/master-thesis-hibernate-orm"]
+	path = projects-to-test/master-thesis-hibernate-orm
+	url = git@github.com:xFichtl1/master-thesis-hibernate-orm.git
+[submodule "projects-to-test/master-thesis-lucene"]
+	path = projects-to-test/master-thesis-lucene
+	url = git@github.com:xFichtl1/master-thesis-lucene.git
+[submodule "projects-to-test/master-thesis-poi"]
+	path = projects-to-test/master-thesis-poi
+	url = git@github.com:xFichtl1/master-thesis-poi.git
+[submodule "projects-to-test/master-thesis-rdf4j"]
+	path = projects-to-test/master-thesis-rdf4j
+	url = git@github.com:xFichtl1/master-thesis-rdf4j.git
+[submodule "projects-to-test/master-thesis-commons-io"]
+	path = projects-to-test/master-thesis-commons-io
+	url = git@github.com:xFichtl1/master-thesis-commons-io.git
+[submodule "projects-to-test/master-thesis-XChange"]
+	path = projects-to-test/master-thesis-XChange
+	url = git@github.com:xFichtl1/master-thesis-XChange.git
+[submodule "projects-to-test/master-thesis-pdfbox"]
+	path = projects-to-test/master-thesis-pdfbox
+	url = git@github.com:xFichtl1/master-thesis-pdfbox.git
+[submodule "projects-to-test/master-thesis-commons-lang"]
+	path = projects-to-test/master-thesis-commons-lang
+	url = git@github.com:xFichtl1/master-thesis-commons-lang.git
+[submodule "projects-to-test/master-thesis-checkstyle"]
+	path = projects-to-test/master-thesis-checkstyle
+	url = git@github.com:xFichtl1/master-thesis-checkstyle.git
