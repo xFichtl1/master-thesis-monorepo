@@ -25,3 +25,6 @@
 [submodule "projects-to-test/master-thesis-checkstyle"]
 	path = projects-to-test/master-thesis-checkstyle
 	url = git@github.com:xFichtl1/master-thesis-checkstyle.git
+[submodule "master-thesis-energy-consumption-action"]
+	path = master-thesis-energy-consumption-action
+	url = git@github.com:xFichtl1/master-thesis-energy-consumption-action.git
