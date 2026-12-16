@@ -1,0 +1,83 @@
+name: Java CI
+
+on: [workflow_dispatch]
+
+concurrency:
+  group: replay-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  SHELLY_IP: 'xxx.xxx.xxx.xxx' # CHANGE_ME
+  DATA_SERVER: 'xxx.xxx.xxx.xxx:yyyy' # CHANGE_ME
+  METHOD: 'babelrts'
+  JAVA_HOME: '/opt/java-25'
+  BABELRTS_STATE: '/workspace/thesis-rts/commons-lang-mutation/.forgejo/babelrts-state'
+
+jobs:
+  test:
+    runs-on: runner-name # CHANGE_ME
+    steps:
+      - name: Mark CI as RED
+        run: echo "CI_STATUS=RED" >> $GITHUB_ENV
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Set PATH for Java 25 Executables
+        run: echo "$JAVA_HOME/bin" >> "$FORGEJO_PATH"
+      - name: Build with Maven
+        run: mvn --errors --show-version --batch-mode --no-transfer-progress -Ddoclint=all -DskipTests -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Djapicmp.skip=true
+      - name: Save selection start time
+        run: echo "SELECTION_START_TIME=$(date +%s%N)" >> $GITHUB_ENV
+      - name: Start energy measurement
+        uses: https://github.com/xFichtl1/master-thesis-energy-consumption-action@v1.0.0
+        with:
+          shelly_ip: ${{ env.SHELLY_IP }}
+          phase: 'start'
+
+      - name: Select tests with BabelRTS
+        run: babelrts-select
+      - name: Calculate selection duration
+        if: always()
+        run: |
+          END_TIME=$(date +%s%N)
+          DURATION=$(echo "scale=3; ($END_TIME - $SELECTION_START_TIME) / 1000000000" | bc)
+          echo "SELECTION_TIME_SECONDS=$DURATION" >> $GITHUB_ENV
+      - name: Save test start time
+        run: echo "TEST_START_TIME=$(date +%s%N)" >> $GITHUB_ENV
+      - name: Run Unit Tests
+        continue-on-error: true
+        timeout-minutes: 45
+        run: |
+          [ "$BABELRTS_SELECTION" != none ] || { echo "BabelRTS selected no tests"; exit 0; }
+          mvn --errors --show-version --batch-mode --no-transfer-progress -Dcheckstyle.skip=true -DreuseForks=false -Dsurefire.excludesFile=/tmp/babelrts-excludes.txt test
+
+      - name: Stop energy measurement
+        id: energy_stop
+        if: always()
+        uses: https://github.com/xFichtl1/master-thesis-energy-consumption-action@v1.0.0
+        with:
+          shelly_ip: ${{ env.SHELLY_IP }}
+          phase: 'stop'
+      - name: Calculate test duration
+        if: always()
+        run: |
+          END_TIME=$(date +%s%N)
+          DURATION=$(echo "scale=3; ($END_TIME - $TEST_START_TIME) / 1000000000" | bc)
+          echo $DURATION
+          echo "TEST_DURATION_SECONDS=$DURATION" >> $GITHUB_ENV
+      - name: Mark CI as GREEN
+        run: echo "CI_STATUS=GREEN" >> $GITHUB_ENV
+      - name: Report results to data server
+        if: always()
+        run: |
+          collect-results \
+            --repo-name "${{ github.repository }}" \
+            --run-id "${{ github.run_id }}" \
+            --forgejo-commit "${{ github.sha }}" \
+            --original-commit "NO-ORIGINAL-COMMIT" \
+            --project-root . \
+            --ci-status "${{ env.CI_STATUS }}" \
+            --time-seconds "${{ env.TEST_DURATION_SECONDS }}" \
+            --energy-joules "${{ steps.energy_stop.outputs.consumed_joules }}" \
+            --selection-time-seconds "${{ env.SELECTION_TIME_SECONDS }}"
