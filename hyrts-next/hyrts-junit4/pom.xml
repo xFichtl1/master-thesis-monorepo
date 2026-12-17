@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  hyrts-junit4: JUnit 4 RunListener bridging test-class boundaries to the agent runtime.
+  Only needed for the pure-JUnit4 Surefire provider. vintage-engine runs are covered by the
+  hyrts-junit5 platform listeners.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.hyrts.next</groupId>
+    <artifactId>hyrts-next</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>hyrts-junit4</artifactId>
+  <name>HyRTS Next :: JUnit 4 Listener</name>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.hyrts.next</groupId>
+      <artifactId>hyrts-agent-rt</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>junit</groupId>
+      <artifactId>junit</artifactId>
+      <scope>provided</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+        <excludes>
+          <exclude>**/org/hyrts/next/junit4/fixture/**/*.java</exclude>
+        </excludes>
+      </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

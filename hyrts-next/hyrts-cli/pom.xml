@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  hyrts-cli: standalone research/debugging tool (diff | select | inspect)
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.hyrts.next</groupId>
+    <artifactId>hyrts-next</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>hyrts-cli</artifactId>
+  <name>HyRTS Next :: CLI</name>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.hyrts.next</groupId>
+      <artifactId>hyrts-core</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-simple</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!-- `mvn exec:java -Dexec.args="<dir>"` runs HyRtsCli without hand-building a classpath -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <configuration>
+          <mainClass>org.hyrts.next.cli.HyRtsCli</mainClass>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>
