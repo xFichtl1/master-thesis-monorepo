@@ -1,0 +1,131 @@
+{
+  "projects": [
+    {
+      "repo_path": "../../master-thesis-projects-to-test/checkstyle",
+      "start_commit": "2aba8269ee1fdce64e14f5d9b92a9f2de51d59b4",
+      "workflow_files": [
+        "workflows/checkstyle/testall.yml",
+        "workflows/checkstyle/babelrts.yml",
+        "workflows/checkstyle/hyrts.yml",
+        "workflows/checkstyle/llmrts.yml"
+      ],
+      "commits": 50,
+      "fold_commits": {
+        "not_touching": ["*.java"]
+      }
+    },
+    {
+      "repo_path": "../../master-thesis-projects-to-test/commons-io",
+      "start_commit": "ec308acc23279f52e53c6989fb3e499165528eb3",
+      "workflow_files": [
+        "workflows/commons-io/testall.yml",
+        "workflows/commons-io/babelrts.yml",
+        "workflows/commons-io/hyrts.yml",
+        "workflows/commons-io/llmrts.yml"
+      ],
+      "commits": 50,
+      "fold_commits": {
+        "not_touching": ["*.java"]
+      }
+    },
+    {
+      "repo_path": "../../master-thesis-projects-to-test/commons-lang",
+      "start_commit": "61e87aa1e5a74d4b39140d656967b0bd4b126b93",
+      "workflow_files": [
+        "workflows/commons-lang/testall.yml",
+        "workflows/commons-lang/babelrts.yml",
+        "workflows/commons-lang/hyrts.yml",
+        "workflows/commons-lang/llmrts.yml"
+      ],
+      "commits": 50,
+      "fold_commits": {
+        "not_touching": ["*.java"]
+      }
+    },
+    {
+      "repo_path": "../../master-thesis-projects-to-test/lucene",
+      "start_commit": "a6e670d6ed1b4342accf75aed0d63ea11fde6645",
+      "workflow_files": [
+        "workflows/lucene/testall.yml",
+        "workflows/lucene/babelrts.yml",
+        "workflows/lucene/hyrts.yml",
+        "workflows/lucene/llmrts.yml"
+      ],
+      "commits": 50,
+      "fold_commits": {
+        "not_touching": ["*.java"]
+      }
+    },
+    {
+      "repo_path": "../../master-thesis-projects-to-test/hibernate-orm",
+      "source_branch": "origin/7.4",
+      "start_commit": "2f009bf13e7886fc5f649b429f53b104b39cc9d1",
+      "workflow_files": [
+        "workflows/hibernate-orm/testall.yml",
+        "workflows/hibernate-orm/babelrts.yml",
+        "workflows/hibernate-orm/hyrts.yml",
+        "workflows/hibernate-orm/llmrts.yml"
+      ],
+      "commits": 50,
+      "fold_commits": {
+        "not_touching": ["*.java"]
+      }
+    },
+    {
+      "repo_path": "../../master-thesis-projects-to-test/poi",
+      "start_commit": "0f4b50b7fd358ae8115b1684ec8acbb1bc5ced2e",
+      "workflow_files": [
+        "workflows/poi/testall.yml",
+        "workflows/poi/babelrts.yml",
+        "workflows/poi/hyrts.yml",
+        "workflows/poi/llmrts.yml"
+      ],
+      "commits": 50,
+      "fold_commits": {
+        "not_touching": ["*.java"]
+      }
+    },
+    {
+      "repo_path": "../../master-thesis-projects-to-test/rdf4j",
+      "start_commit": "0a5d5e3ea9d38fa8d13bb9d12a502fa98a7fb11a",
+      "workflow_files": [
+        "workflows/rdf4j/testall.yml",
+        "workflows/rdf4j/babelrts.yml",
+        "workflows/rdf4j/hyrts.yml",
+        "workflows/rdf4j/llmrts.yml"
+      ],
+      "commits": 50,
+      "fold_commits": {
+        "not_touching": ["*.java"]
+      }
+    },
+    {
+      "repo_path": "../../master-thesis-projects-to-test/pdfbox",
+      "start_commit": "ef6e0f8b5cc61e59991c683f5701dc9103e0ee5b",
+      "workflow_files": [
+        "workflows/pdfbox/testall.yml",
+        "workflows/pdfbox/babelrts.yml",
+        "workflows/pdfbox/hyrts.yml",
+        "workflows/pdfbox/llmrts.yml"
+      ],
+      "commits": 50,
+      "fold_commits": {
+        "not_touching": ["*.java"]
+      }
+    },
+    {
+      "repo_path": "../../master-thesis-projects-to-test/XChange",
+      "start_commit": "eea922b264416b5b100838074425304d2e768035",
+      "workflow_files": [
+        "workflows/XChange/testall.yml",
+        "workflows/XChange/babelrts.yml",
+        "workflows/XChange/hyrts.yml",
+        "workflows/XChange/llmrts.yml"
+      ],
+      "commits": 50,
+      "fold_commits": {
+        "not_touching": ["*.java"]
+      }
+    }
+  ]
+}

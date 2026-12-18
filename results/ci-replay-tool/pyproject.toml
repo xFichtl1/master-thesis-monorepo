@@ -1,0 +1,14 @@
+[project]
+name = "ci-replay-tool"
+version = "0.1.0"
+description = "Replay Git commit histories against Forgejo Actions workflows"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = ["requests>=2.33.0"]
+
+[project.scripts]
+ci-replay = "ci_replay_tool.cli:run"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

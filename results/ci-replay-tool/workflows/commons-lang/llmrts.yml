@@ -1,0 +1,95 @@
+name: Java CI
+
+on: [push, workflow_dispatch]
+
+concurrency:
+  group: replay-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  SHELLY_IP: 'xxx.xxx.xxx.xxx' # CHANGE THIS
+  DATA_SERVER: 'xxx.xxx.xxx.xxx:yyyy' # CHANGE THIS
+  JAVA_HOME: '/opt/java-25'
+  LLM_RTS_PROJECT: 'commons-lang'
+  # every run-record (tokens, timings, raw model output) on the runner's cache volume
+  LLM_RTS_RECORDS: '/ci-cache/llm-rts-records'
+  LLM_RTS_MODEL: 'qwen3.8-27b'
+
+jobs:
+  test:
+    runs-on: pc
+    # One job per approach, one after the other.
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - technique: prune
+          - technique: ast
+          - technique: agent
+    env:
+      METHOD: ${{ format('llm_{0}', matrix.technique) }}
+    steps:
+      - name: Mark CI as RED
+        run: echo "CI_STATUS=RED" >> $GITHUB_ENV
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Set PATH for Java 25 Executables
+        run: echo "$JAVA_HOME/bin" >> "$FORGEJO_PATH"
+      - name: Build with Maven
+        run: mvn --errors --show-version --batch-mode --no-transfer-progress -Ddoclint=all -DskipTests -Dcheckstyle.skip=true
+      - name: Start energy measurement
+        uses: https://github.com/xFichtl1/master-thesis-energy-consumption-action
+        with:
+          shelly_ip: ${{ env.SHELLY_IP }}
+          phase: 'start'
+      - name: Save selection start time
+        run: echo "SELECTION_START_TIME=$(date +%s%N)" >> $GITHUB_ENV
+
+      - name: Select tests with llm-rts
+        run: llm-rts-select ${{ matrix.technique }} ${{ LLM_RTS_MODEL }}
+      - name: Calculate selection duration
+        if: always()
+        run: |
+          END_TIME=$(date +%s%N)
+          DURATION=$(echo "scale=3; ($END_TIME - $SELECTION_START_TIME) / 1000000000" | bc)
+          echo "SELECTION_TIME_SECONDS=$DURATION" >> $GITHUB_ENV
+      - name: Save test start time
+        run: echo "TEST_START_TIME=$(date +%s%N)" >> $GITHUB_ENV
+      - name: Run Unit Tests
+        timeout-minutes: 45
+        run: |
+          [ "$LLM_RTS_SELECTION" != failed ] || { echo "::error::llm-rts selection failed, no tests run"; exit 1; }
+          [ "$LLM_RTS_SELECTION" != none ] || { echo "llm-rts selected no tests"; exit 0; }
+          mvn --errors --show-version --batch-mode --no-transfer-progress -Dcheckstyle.skip=true -Dsurefire.excludesFile=/tmp/llm-rts-excludes.txt test
+
+      - name: Stop energy measurement
+        id: energy_stop
+        if: always()
+        uses: https://github.com/xFichtl1/master-thesis-energy-consumption-action
+        with:
+          shelly_ip: ${{ env.SHELLY_IP }}
+          phase: 'stop'
+      - name: Calculate test duration
+        if: always()
+        run: |
+          END_TIME=$(date +%s%N)
+          DURATION=$(echo "scale=3; ($END_TIME - $TEST_START_TIME) / 1000000000" | bc)
+          echo "TEST_DURATION_SECONDS=$DURATION" >> $GITHUB_ENV
+      - name: Mark CI as GREEN
+        run: echo "CI_STATUS=GREEN" >> $GITHUB_ENV
+      - name: Report results to data server
+        if: always()
+        run: |
+          collect-results \
+            --repo-name "${{ github.repository }}" \
+            --run-id "${{ github.run_id }}" \
+            --forgejo-commit "${{ github.sha }}" \
+            --original-commit "$(git log -1 --format=%B | sed -n 's/\[original-commit: \(.*\)\]/\1/p')" \
+            --project-root . \
+            --ci-status "${{ env.CI_STATUS }}" \
+            --time-seconds "${{ env.TEST_DURATION_SECONDS }}" \
+            --energy-joules "${{ steps.energy_stop.outputs.consumed_joules }}" \
+            --selection-time-seconds "${{ env.SELECTION_TIME_SECONDS }}"

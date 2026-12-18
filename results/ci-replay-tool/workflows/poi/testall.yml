@@ -1,0 +1,117 @@
+name: Java CI
+
+on: [push, workflow_dispatch]
+
+concurrency:
+  group: replay-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  SHELLY_IP: 'xxx.xxx.xxx.xxx' # CHANGE THIS
+  DATA_SERVER: 'xxx.xxx.xxx.xxx:yyyy' # CHANGE THIS
+  METHOD: 'test_all'
+  JAVA_HOME: '/opt/java-17'
+  CI_BUILD: 'true'
+
+jobs:
+  test:
+    runs-on: pc
+    steps:
+      - name: Mark CI as RED
+        run: echo "CI_STATUS=RED" >> $GITHUB_ENV
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set PATH for Java 17 Executables
+        run: echo "$JAVA_HOME/bin" >> "$FORGEJO_PATH"
+      - name: Add Gradle profiling init script
+        run: |
+          mkdir -p .ci
+
+          cat > .ci/profiling.init.gradle <<'EOF'
+          import org.gradle.api.tasks.testing.Test
+
+          def mode = System.getProperty("profiling.tests")
+
+          allprojects {
+            tasks.withType(Test).configureEach {
+              if (mode == "warmup") {
+                dryRun = true
+              } else if (mode == "run") {
+                outputs.upToDateWhen { false }
+              }
+            }
+            plugins.withId("jacoco") {
+              tasks.withType(Test).configureEach {
+                extensions.getByName("jacoco").enabled = false
+              }
+            }
+          }
+
+          gradle.projectsEvaluated {
+            gradle.rootProject.allprojects { project ->
+              project.tasks.withType(Test).configureEach {
+                if (mode == "run") {
+                  maxHeapSize = "4g"
+                }
+              }
+            }
+          }
+          EOF
+      - name: Replace XMLbeans RC version with the correct one
+        run: sed -i "s/xmlbeansVersion = '5\.4\.1-RC0'/xmlbeansVersion = '5.4.1'/" build.gradle
+      - name: Prepare tests
+        run: |
+          ./gradlew \
+            -I .ci/profiling.init.gradle \
+            -Dprofiling.tests=warmup \
+            test \
+            -PjdkVersion=17 \
+            --no-daemon \
+            --console=plain \
+            --no-build-cache
+      - name: Save test start time
+        run: echo "TEST_START_TIME=$(date +%s%N)" >> $GITHUB_ENV
+      - name: Start energy measurement
+        uses: https://github.com/xFichtl1/master-thesis-energy-consumption-action
+        with:
+          shelly_ip: ${{ env.SHELLY_IP }}
+          phase: 'start'
+      - name: Run Unit Tests
+        timeout-minutes: 45
+        run: |
+          ./gradlew \
+            -I .ci/profiling.init.gradle \
+            -Dprofiling.tests=run \
+            test \
+            -PjdkVersion=17 \
+            --no-daemon \
+            --console=plain \
+            --no-build-cache
+      - name: Stop energy measurement
+        id: energy_stop
+        if: always()
+        uses: https://github.com/xFichtl1/master-thesis-energy-consumption-action
+        with:
+          shelly_ip: ${{ env.SHELLY_IP }}
+          phase: 'stop'
+      - name: Calculate test duration
+        if: always()
+        run: |
+          END_TIME=$(date +%s%N)
+          DURATION=$(echo "scale=3; ($END_TIME - $TEST_START_TIME) / 1000000000" | bc)
+          echo "TEST_DURATION_SECONDS=$DURATION" >> $GITHUB_ENV
+      - name: Mark CI as GREEN
+        run: echo "CI_STATUS=GREEN" >> $GITHUB_ENV
+      - name: Report results to data server
+        if: always()
+        run: |
+          collect-results \
+            --repo-name "${{ github.repository }}" \
+            --run-id "${{ github.run_id }}" \
+            --forgejo-commit "${{ github.sha }}" \
+            --original-commit "$(git log -1 --format=%B | sed -n 's/\[original-commit: \(.*\)\]/\1/p')" \
+            --project-root . \
+            --ci-status "${{ env.CI_STATUS }}" \
+            --time-seconds "${{ env.TEST_DURATION_SECONDS }}" \
+            --energy-joules "${{ steps.energy_stop.outputs.consumed_joules }}"
