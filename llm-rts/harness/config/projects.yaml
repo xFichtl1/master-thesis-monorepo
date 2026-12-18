@@ -1,0 +1,70 @@
+defaults:
+  vcs: git
+  language: java
+  test_framework: junit
+
+projects:
+  checkstyle:
+    build: maven
+    adapter: java
+    jdk: 21
+    always_run:
+      - com.puppycrawl.tools.checkstyle.internal.AllChecksTest
+      - com.puppycrawl.tools.checkstyle.internal.AllChecksCompactSourceCoverageTest
+      - com.puppycrawl.tools.checkstyle.internal.XdocsPagesTest
+      - com.puppycrawl.tools.checkstyle.internal.XdocsCategoryIndexTest
+      - com.puppycrawl.tools.checkstyle.XdocsPropertyTypeTest
+      - com.puppycrawl.tools.checkstyle.internal.XdocsExampleFileTest
+      - com.puppycrawl.tools.checkstyle.internal.XdocsExamplesAstConsistencyTest
+      - com.puppycrawl.tools.checkstyle.internal.XdocsUrlTest
+      - com.puppycrawl.tools.checkstyle.internal.XpathRegressionTest
+      - com.puppycrawl.tools.checkstyle.PackageObjectFactoryTest
+      - com.puppycrawl.tools.checkstyle.internal.ImmutabilityTest
+      - com.puppycrawl.tools.checkstyle.internal.ArchUnitSuperClassTest
+      - com.puppycrawl.tools.checkstyle.meta.MetadataGeneratorUtilTest
+  commons-io:
+    build: maven
+    adapter: java
+    jdk: 17
+  commons-lang:
+    build: maven
+    adapter: java
+    jdk: 17
+    suite_runtime_class: minutes
+  hibernate-orm:
+    build: gradle
+    adapter: java
+    jdk: 25
+  lucene:
+    build: gradle
+    adapter: java
+    jdk: 25
+    # load every analysis factory by SPI/reflection: unreachable by name
+    always_run:
+      - org.apache.lucene.analysis.tests.TestAllAnalyzersHaveFactories
+      - org.apache.lucene.analysis.tests.TestRandomChains
+      - org.apache.lucene.analysis.core.TestFactories
+      - org.apache.lucene.analysis.ja.TestFactories
+  pdfbox:
+    build: maven
+    adapter: java
+    jdk: 11
+  poi:
+    build: gradle
+    adapter: java
+    jdk: 17
+  rdf4j:
+    build: maven
+    adapter: java
+    jdk: 25
+  tika:
+    build: maven
+    adapter: java
+    jdk: 17
+  XChange:
+    build: maven
+    adapter: java
+    jdk: 17
+
+# Selection granularity
+granularity: class

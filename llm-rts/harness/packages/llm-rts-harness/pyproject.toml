@@ -1,0 +1,22 @@
+[project]
+name = "llm-rts-harness"
+version = "0.1.0"
+description = "Thesis experiment harness: CLI, config wiring, adapter registry"
+requires-python = ">=3.14"
+dependencies = [
+    "llm-rts-core",
+    "llm-rts-java",
+    "typer>=0.25",
+    "pyyaml>=6",
+]
+
+[project.scripts]
+llm-rts = "llm_rts_harness.cli:app"
+
+[tool.uv.sources]
+llm-rts-core = { workspace = true }
+llm-rts-java = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

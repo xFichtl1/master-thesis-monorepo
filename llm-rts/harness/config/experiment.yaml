@@ -1,0 +1,55 @@
+estimate_margin: 1.15
+
+# Cache for per-(project, sha) artifacts: test inventories, import graphs.
+cache_dir: ~/.cache/llm-rts
+
+section_budgets:
+  # Approach A (prune)
+  a:
+    project_context: 500
+    test_inventory: 4000
+    code_context: 3000
+    diff: 3000
+  # Approach B (AST)
+  b:
+    project_context: 500
+    test_inventory: 64000
+    code_context: 8000
+    diff: 3000
+  # Approach C (agent)
+  c:
+    project_context: 500
+    test_inventory: 64000
+    code_context: 0
+    diff: 3000
+
+# Agent loop for approach C
+agent_limits:
+  max_tool_calls: 15
+  prune_threshold: 0.75
+  tool_caps:
+    list_dir_max_entries: 200
+    list_dir_max_depth: 2
+    grep_max_matches: 80
+    grep_max_output_chars: 16000
+    grep_max_context_lines: 3
+    read_lines_max: 250
+    find_files_max: 200
+    dependency_tree_max_depth: 5
+    dependency_tree_max_nodes: 150
+    dependency_tree_max_output_chars: 12000
+
+# false = minimal output ablation
+output_reasons: true
+
+diff_filters:
+  drop_whitespace_only_hunks: true
+  exclude_globs:
+    - "**/.github/**"
+    - "**/*.md"
+    - "**/*.adoc"
+    - "**/src/site/**"
+    - "**/.gitignore"
+    - "**/.gitattributes"
+    - "**/LICENSE"
+    - "**/NOTICE"

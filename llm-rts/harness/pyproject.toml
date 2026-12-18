@@ -1,0 +1,16 @@
+# uv workspace root
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[dependency-groups]
+dev = [
+    "llm-rts-harness",
+    "ruff>=0.14",
+    "ty>=0.0.57",
+]
+
+[tool.uv.sources]
+llm-rts-harness = { workspace = true }
+
+[tool.ruff]
+line-length = 100

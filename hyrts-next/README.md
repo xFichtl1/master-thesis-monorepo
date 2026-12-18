@@ -17,7 +17,7 @@ coverage collected by a JVM agent, and runs only the affected JUnit test classes
 | State | global mutable statics (`Properties`, `VersionDiff`, `CoverageData`) | immutable config + constructor injection; growable collector |
 | Baseline update | overwritten **before** tests run (unsafe on aborted builds) | two-phase: `select` stages pending, `finalize` commits after the run |
 | Persistence | Java serialization + text files misnamed `.gz` | versioned binary format, genuinely gzipped |
-| Dropped | — | JUnit 3, MRTS variant, standalone stmt/branch coverage goals |
+| Dropped | - | JUnit 3, MRTS variant, standalone stmt/branch coverage goals |
 
 ## Modules
 

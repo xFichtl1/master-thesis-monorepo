@@ -1,0 +1,34 @@
+# Model & inference configuration
+
+inference:
+  engine: llama-server
+  host: xxx.xxx.xxx.xxx # TODO: Replace with the IP where your llama-server is running
+  port: 8080
+  api: openai-compatible
+  parallel_slots: 1
+  kv_cache_quant: q8_0
+  flash_attention: true
+  gpu_layers: 99
+  seed: 42
+  ctx_size: 131072
+
+sampling:
+  temperature: 0.0
+
+prompt_budget:
+  total_tokens: 114688
+  reserved_output: 8192
+  reserved_system: 1500
+
+models:
+  qwen3.8-27b:
+    display_name: "Qwen 3.8 27B"
+    hf_repo: unsloth/Qwen3.8-27B-GGUF
+    alias: qwen3.8-27b
+    chat_template_kwargs:
+      enable_thinking: false
+    quants:
+      primary:
+        label: UD-Q4_K_XL
+        file: Qwen3.8-27B-UD-Q4_K_XL.gguf
+        sha256: 3f227079003add2511437e5b1e94812e363385225bf6a9b47b0054a72bc8b01e

@@ -1,0 +1,17 @@
+[project]
+name = "llm-rts-java"
+version = "0.1.0"
+description = "Java LanguageAdapter for llm-rts-core (Maven + Gradle, tree-sitter-java)"
+requires-python = ">=3.14"
+dependencies = [
+    "llm-rts-core",
+    "tree-sitter>=0.23",
+    "tree-sitter-java>=0.23",
+]
+
+[tool.uv.sources]
+llm-rts-core = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

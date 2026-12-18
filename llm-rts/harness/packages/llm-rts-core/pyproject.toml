@@ -1,0 +1,19 @@
+[project]
+name = "llm-rts-core"
+version = "0.1.0"
+description = "Language-agnostic LLM-based regression test selection library"
+requires-python = ">=3.14"
+dependencies = [
+    "openai>=1.0.0,<2.0.0",
+    "pydantic>=2.12",
+    "pyyaml>=6",
+    "jinja2>=3.1",
+    "mcp>=2.3,<3",
+    "pygit2>=1.15",
+    "unidiff>=0.7",
+    "tiktoken>=0.12",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

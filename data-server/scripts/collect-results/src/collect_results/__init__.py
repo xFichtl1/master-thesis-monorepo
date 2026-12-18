@@ -203,4 +203,4 @@ def main():
     )
     with urlopen(req, timeout=30) as resp:
         body = json.loads(resp.read())
-        print(f"Reported successfully — server run id: {body.get('id')}")
+        print(f"Reported successfully - server run id: {body.get('id')}")

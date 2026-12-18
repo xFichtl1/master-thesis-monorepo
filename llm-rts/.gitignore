@@ -1,0 +1,16 @@
+# model weights
+*.gguf
+
+# python
+.venv/
+__pycache__/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# misc
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+.DS_Store
