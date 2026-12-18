@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Maven global settings for the HyRTS workflows (mvn -gs). Resolves the HyRTS plugin as `hyrts:`
+     from the image's file repository, so the project's pom stays untouched. -->
+<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.2.0 https://maven.apache.org/xsd/settings-1.2.0.xsd">
+  <pluginGroups>
+    <pluginGroup>org.hyrts.next</pluginGroup>
+  </pluginGroups>
+  <profiles>
+    <profile>
+      <id>hyrts</id>
+      <pluginRepositories>
+        <pluginRepository>
+          <id>hyrts-local</id>
+          <url>file:///tools/hyrts-repository</url>
+          <!-- The image's HyRTS build -->
+          <snapshots>
+            <updatePolicy>always</updatePolicy>
+          </snapshots>
+        </pluginRepository>
+      </pluginRepositories>
+    </profile>
+  </profiles>
+  <activeProfiles>
+    <activeProfile>hyrts</activeProfile>
+  </activeProfiles>
+</settings>

@@ -28,3 +28,6 @@
 [submodule "master-thesis-energy-consumption-action"]
 	path = master-thesis-energy-consumption-action
 	url = git@github.com:xFichtl1/master-thesis-energy-consumption-action.git
+[submodule "ci-dockerfile/master-thesis-BabelRTS"]
+	path = ci-dockerfile/master-thesis-BabelRTS
+	url = git@github.com:xFichtl1/master-thesis-BabelRTS.git

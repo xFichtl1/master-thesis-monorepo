@@ -1,0 +1,19 @@
+// Excludes the test classes BabelRTS did not select (written by babelrts-select). Task excludes are
+// additive and independent of the test filter, so the build's own filters still apply on top.
+import org.gradle.api.tasks.testing.Test
+
+def excludedFile = new File('/tmp/babelrts-excluded-classes.txt')
+def excluded = (excludedFile.exists() ? excludedFile.readLines() : []).collect { it.replace('.', '/') } as Set
+
+allprojects {
+  tasks.withType(Test).configureEach { task ->
+    if (!excluded.isEmpty()) {
+      // Nested classes (Outer$Inner.class) follow their outer class.
+      task.exclude { e -> !e.directory && excluded.contains(e.path.replaceFirst(/(\$.*)?\.class$/, '')) }
+      // Gradle 9 fails a test task that ends up with no tests.
+      if (task.hasProperty('failOnNoDiscoveredTests')) {
+        task.failOnNoDiscoveredTests = false
+      }
+    }
+  }
+}

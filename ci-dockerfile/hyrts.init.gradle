@@ -1,0 +1,81 @@
+// Applies HyRTS (plugin org.hyrts.next) to every project of the build, without touching its build
+// files. State goes to $HYRTS_STATE/<root>/<project path> (outside the checkout, cached by the
+// workflow), timing to /tmp/hyrts-timing/<root>/<project path>.json.
+//
+// -Dhyrts.mode picks the HyRTS part this invocation runs, so selection and finalize stay outside the
+// measured test run:
+//   select    hyrtsSelect* only (Test tasks are skipped, their dependencies still build)
+//   test      the Test tasks, with the agent and HyRTS's exclusions (default)
+//   finalize  hyrtsFinalize* only
+
+initscript {
+  repositories {
+    maven { url = 'file:///tools/hyrts-repository' }
+    mavenCentral() // hyrts-core's own dependencies
+  }
+  dependencies {
+    classpath 'org.hyrts.next:hyrts-gradle-plugin:0.1.0-SNAPSHOT'
+  }
+}
+
+import org.gradle.api.services.BuildService
+import org.gradle.api.services.BuildServiceParameters
+import org.gradle.api.tasks.testing.Test
+import org.hyrts.next.gradle.HyRtsFinalizeTask
+import org.hyrts.next.gradle.HyRtsPlugin
+import org.hyrts.next.gradle.HyRtsSelectTask
+
+def mode = System.getProperty('hyrts.mode', 'test')
+def stateRoot = System.getenv('HYRTS_STATE')
+if (!(mode in ['select', 'test', 'finalize']) || !stateRoot) {
+  throw new GradleException("hyrts.init.gradle needs -Dhyrts.mode=select|test|finalize and HYRTS_STATE")
+}
+// The plugin resolves the agent from the project repositories.
+def agentJar = '/tools/hyrts-repository/org/hyrts/next/hyrts-agent/0.1.0-SNAPSHOT/hyrts-agent-0.1.0-SNAPSHOT.jar'
+
+// Each select task holds its module's whole coverage baseline. Run in parallel in one daemon.
+abstract class HyRtsSelectLock implements BuildService<BuildServiceParameters.None> {}
+
+// Only the main build. Included builds (build logic) have no tests to select.
+if (gradle.parent == null) {
+  def selectLock = gradle.sharedServices.registerIfAbsent('hyrtsSelectLock', HyRtsSelectLock) {
+    maxParallelUsages = 1
+  }
+  allprojects { p ->
+    apply plugin: HyRtsPlugin
+    configurations.hyrtsAgent.dependencies.clear()
+    dependencies.add('hyrtsAgent', files(agentJar))
+
+    def module = (rootProject.name + path.replace(':', '/')).replaceAll('/$', '')
+    hyrts.stateDir.set(new File(stateRoot, module))
+    hyrts.timingFile.set(new File("/tmp/hyrts-timing/${module}.json"))
+
+    tasks.withType(Test).configureEach { task ->
+      enabled = mode == 'test'
+      if (mode == 'test') {
+        // The plugin excludes pkg.Cls through the test filter, which misses its nested classes:
+        // JUnit discovers @Nested ones through the outer class. Exclude the class files as well
+        // (pkg/Cls.class and pkg/Cls$*.class), like the surefire side.
+        def stateDir = task.name == 'test' ? hyrts.stateDir.get().asFile : hyrts.stateDir.dir("tasks/${task.name}").get().asFile
+        Set<String> excluded = null
+        task.exclude { e ->
+          if (excluded == null) {
+            def f = new File(stateDir, 'excludes.txt')
+            excluded = (f.exists() ? f.readLines()*.trim().findAll() : []).collect { it.replace('.', '/') } as Set
+          }
+          !e.directory && excluded.contains(e.path.replaceFirst(/(\$.*)?\.class$/, ''))
+        }
+        // A task whose tests HyRTS all excluded is expected to run none.
+        if (task.hasProperty('failOnNoDiscoveredTests')) {
+          failOnNoDiscoveredTests = false
+        }
+        filter.failOnNoMatchingTests = false
+      }
+    }
+    tasks.withType(HyRtsSelectTask).configureEach {
+      enabled = mode == 'select'
+      usesService(selectLock)
+    }
+    tasks.withType(HyRtsFinalizeTask).configureEach { enabled = mode == 'finalize' }
+  }
+}
